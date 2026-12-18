@@ -2030,7 +2030,7 @@ SUBROUTINE group_worker (self, theta2, G, eps2, forces)
                 END DO  
             ELSE IF (self % multipole == 8) THEN
                 !$OMP SIMD REDUCTION(+:ax,ay,az) &
-                !$OMP& PRIVATE(dx,dy,dz,dist2,invr,invr3,invr5,invr7,invr9,qx,qy,qz,dqd,trq,ox,oy,oz,oc)
+                !$OMP& PRIVATE(dx,dy,dz,dist2,invr,invr3,invr5,invr7,invr9,qx,qy,qz,dqd,trq,s,ox,oy,oz,oc)
                 DO j = 1, nc
                     dx = cd(2,j) - xi
                     dy = cd(3,j) - yi
