@@ -80,7 +80,7 @@ SUBROUTINE estatisticas_trajetoria (arquivo_in, arquivo_out)
   Qcm = centro_massas(massas, Rs(1,:,:))
   Qcmx(1) = Qcm(1); Qcmy(1) = Qcm(2); Qcmz(1) = Qcm(3)
   
-  raios = raio_meia_massa(massas, Rs(1,:,:), [0.1_pf, 0.25_pf, 0.5_pf, 0.70_pf, 0.90_pf])
+  raios = raio_meia_massa(massas, Rs(1,:,:), [0.01_pf, 0.05_pf, 0.1_pf, 0.25_pf, 0.5_pf, 0.70_pf, 0.90_pf])
   r01(1) = raios(1); r05(1) = raios(2); r10(1) = raios(3)
   r25(1) = raios(4); r50(1) = raios(5); r70(1) = raios(6); r90(1) = raios(7)
 
@@ -120,7 +120,7 @@ SUBROUTINE estatisticas_trajetoria (arquivo_in, arquivo_out)
     Qcmz(i+1) = Qcm(3)
 
     ! raios lagrangianos
-    raios = raio_meia_massa(massas, Rs(i+1,:,:), [0.1_pf, 0.25_pf, 0.5_pf, 0.70_pf, 0.90_pf])
+    raios = raio_meia_massa(massas, Rs(i+1,:,:), [0.01_pf, 0.05_pf, 0.1_pf, 0.25_pf, 0.5_pf, 0.70_pf, 0.90_pf])
     r01(i+1) = raios(1); r05(i+1) = raios(2); r10(i+1) = raios(3)
     r25(i+1) = raios(4); r50(i+1) = raios(5); r70(i+1) = raios(6); r90(i+1) = raios(7)
     
