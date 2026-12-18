@@ -52,6 +52,7 @@ set(INTEGRADORES_MULTIPASSO
 
   # Lambert-Watson
   "./src/calcs/integracao/multipasso/lw/lw4sim.f90"
+  "./src/calcs/integracao/multipasso/lw/lw6sim.f90"
 CACHE STRING "Lista de integradores multipasso")
 
 set(INTEGRADORES_SOURCE

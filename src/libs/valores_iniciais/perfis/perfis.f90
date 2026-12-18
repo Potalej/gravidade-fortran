@@ -18,7 +18,7 @@
 !  uniform for the others.
 !
 !> Modified
-!  2026.11.24
+!  2026.12.17
 !
 !> Created
 !  2026.07.28
@@ -112,6 +112,16 @@ SUBROUTINE generate_initial_values (N, m, qs, ps, size_qs, size_ps, nm, td, pr, 
             CALL generate_initial_values_plummer(N, r, vr, size_qs, pp)
             CALL generate_cartesian_from_radius(N, r,  qs, td)
             CALL generate_cartesian_from_radius(N, vr, ps, td)
+
+        ! Plummer sphere, but rotating
+        CASE ("plummer_rotating")
+            IF (.NOT. PRESENT(pp) .OR. SIZE(pp) .NE. 3) THEN
+                STOP "For the Plummer rotating profile, it is necessary to set the parameters G, b and k."
+            ENDIF
+            CALL generate_initial_values_plummer(N, r, vr, size_qs, pp(1:2))
+            CALL generate_cartesian_from_radius(N, r,  qs, td)
+            CALL generate_cartesian_from_radius(N, vr, ps, td)
+            CALL generate_initial_values_plummer_rotating(N, qs, ps, r, pp)
 
         ! Homogeneous sphere, with isotropic velocities.
         CASE ("homogeneous")
@@ -257,6 +267,43 @@ SUBROUTINE generate_initial_values_plummer (N, r, vr, size_qs, pars)
         END DO von_neumann
 
         vr(i) = qvn * v_escape
+    END DO
+END SUBROUTINE
+
+SUBROUTINE generate_initial_values_plummer_rotating (N, qs, ps, r, pars)
+! Generates random initial values with Plummer density and rotating around the
+! z-axis.
+    INTEGER,  INTENT(IN) :: N
+    REAL(pf), INTENT(INOUT) :: qs(:,:), ps(:,:)
+    REAL(pf), INTENT(IN)    :: r(:), pars(3) ! G, plummer parameter and kappa
+
+    REAL(pf) :: kinect_energy
+    REAL(pf) :: kappa, b ! parameters
+    REAL(pf) :: rcil, den, omega0, omegar
+    INTEGER  :: p
+
+    ! original kinect energy
+    kinect_energy = 0.0_pf
+    DO p = 1, N
+        kinect_energy = kinect_energy + 0.5_pf * NORM2(ps(:,p))**2 / N
+    END DO
+    kappa = pars(3)
+
+    ! terms to obtain omega0
+    den = 0.0_pf
+    b = pars(2)
+    DO p = 1, N
+        rcil = qs(1,p)**2 + qs(2,p)**2
+        den = den + (1.0_pf/N)*(1.0_pf + r(p)**2 / b**2)**(-1.5_pf) * rcil
+    END DO
+    omega0 = SQRT(2.0_pf * kappa * kinect_energy) / SQRT(den)
+
+    ! now apply the transformations 
+    DO p = 1, N
+        omegar = omega0 * (1.0_pf + r(p)**2/b**2)**(-0.75_pf)
+        ps(1,p) = ps(1,p) * SQRT(1.0_pf - kappa) + omegar * (-qs(2,p))
+        ps(2,p) = ps(2,p) * SQRT(1.0_pf - kappa) + omegar * (qs(1,p))
+        ps(3,p) = ps(3,p) * SQRT(1.0_pf - kappa)
     END DO
 END SUBROUTINE
 

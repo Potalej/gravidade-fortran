@@ -7,7 +7,7 @@
 ! 
 ! Modificado:
 !   13 de setembro de 2026 (criado)
-!   13 de setembro de 2026 (modificado)
+!   17 de dezembro de 2026 (modificado)
 ! 
 ! Autoria:
 !   oap
@@ -35,7 +35,8 @@ SUBROUTINE estatisticas_trajetoria (arquivo_in, arquivo_out)
   REAL(pf), ALLOCATABLE :: Jx(:), Jy(:), Jz(:)
   REAL(pf), ALLOCATABLE :: Px(:), Py(:), Pz(:)
   REAL(pf), ALLOCATABLE :: Qcmx(:), Qcmy(:), Qcmz(:)
-  REAL(pf), ALLOCATABLE :: r10(:), r25(:), r50(:), r70(:), r90(:) ! raios lagrangianos
+  REAL(pf), ALLOCATABLE :: r01(:), r05(:), r10(:), r25(:), r50(:), r70(:), r90(:) ! raios lagrangianos
+  REAL(pf) :: raios(7)
   REAL(pf), ALLOCATABLE :: momine(:), momdil(:), virial(:)
   REAL(pf) :: f_prod_q
   INTEGER, ALLOCATABLE :: escapes(:)
@@ -43,7 +44,7 @@ SUBROUTINE estatisticas_trajetoria (arquivo_in, arquivo_out)
   ! namelists
   NAMELIST /energia_nml/ E, E_err_rel, E_final, E_medio, E_cin, E_pot
   NAMELIST /integrais_nml/ Jx, Jy, Jz, Px, Py, Pz, Qcmx, Qcmy, Qcmz
-  NAMELIST /dinamica_nml/ r10, r25, r50, r70, r90, momine, momdil, virial, escapes
+  NAMELIST /dinamica_nml/ r01, r05, r10, r25, r50, r70, r90, momine, momdil, virial, escapes
 
   ! le o arquivo com a trajetoria
   CALL ler_data(arquivo_in, dt, G, eps, massas, Rs, Ps)
@@ -58,7 +59,7 @@ SUBROUTINE estatisticas_trajetoria (arquivo_in, arquivo_out)
   ALLOCATE(Jx(qntd-1), Jy(qntd-1), Jz(qntd-1))
   ALLOCATE(Px(qntd-1), Py(qntd-1), Pz(qntd-1))
   ALLOCATE(Qcmx(qntd), Qcmy(qntd), Qcmz(qntd))
-  ALLOCATE(r10(qntd), r25(qntd), r50(qntd), r70(qntd), r90(qntd))
+  ALLOCATE(r01(qntd), r05(qntd), r10(qntd), r25(qntd), r50(qntd), r70(qntd), r90(qntd))
   ALLOCATE(momine(qntd), momdil(qntd), virial(qntd))
   ALLOCATE(escapes(qntd))
 
@@ -79,11 +80,9 @@ SUBROUTINE estatisticas_trajetoria (arquivo_in, arquivo_out)
   Qcm = centro_massas(massas, Rs(1,:,:))
   Qcmx(1) = Qcm(1); Qcmy(1) = Qcm(2); Qcmz(1) = Qcm(3)
   
-  r10(1) = raio_meia_massa(massas, Rs(1,:,:), 0.1_pf)
-  r25(1) = raio_meia_massa(massas, Rs(1,:,:), 0.25_pf)
-  r50(1) = raio_meia_massa(massas, Rs(1,:,:))
-  r70(1) = raio_meia_massa(massas, Rs(1,:,:), 0.70_pf)
-  r90(1) = raio_meia_massa(massas, Rs(1,:,:), 0.9_pf)
+  raios = raio_meia_massa(massas, Rs(1,:,:), [0.1_pf, 0.25_pf, 0.5_pf, 0.70_pf, 0.90_pf])
+  r01(1) = raios(1); r05(1) = raios(2); r10(1) = raios(3)
+  r25(1) = raios(4); r50(1) = raios(5); r70(1) = raios(6); r90(1) = raios(7)
 
   IF (eps > 0) THEN
     virial(1) = 2.0_pf * E_cin(1) + f_prod_q
@@ -121,11 +120,9 @@ SUBROUTINE estatisticas_trajetoria (arquivo_in, arquivo_out)
     Qcmz(i+1) = Qcm(3)
 
     ! raios lagrangianos
-    r10(i+1) = raio_meia_massa(massas, Rs(i+1,:,:), 0.1_pf)
-    r25(i+1) = raio_meia_massa(massas, Rs(i+1,:,:), 0.25_pf)
-    r50(i+1) = raio_meia_massa(massas, Rs(i+1,:,:))
-    r70(i+1) = raio_meia_massa(massas, Rs(i+1,:,:), 0.70_pf)
-    r90(i+1) = raio_meia_massa(massas, Rs(i+1,:,:), 0.90_pf)
+    raios = raio_meia_massa(massas, Rs(i+1,:,:), [0.1_pf, 0.25_pf, 0.5_pf, 0.70_pf, 0.90_pf])
+    r01(i+1) = raios(1); r05(i+1) = raios(2); r10(i+1) = raios(3)
+    r25(i+1) = raios(4); r50(i+1) = raios(5); r70(i+1) = raios(6); r90(i+1) = raios(7)
     
     IF (eps > 0) THEN
       virial(i+1) = 2.0_pf * E_cin(i+1) + f_prod_q

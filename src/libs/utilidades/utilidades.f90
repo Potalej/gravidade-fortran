@@ -13,7 +13,7 @@
 ! 
 ! Modificado:
 !   02 de fevereiro de 2024 (criado)
-!   19 de outubro de 2026 (modificado)
+!   17 de dezembro de 2026 (modificado)
 ! 
 ! Autoria:
 !   oap
@@ -524,10 +524,10 @@ END FUNCTION momento_inercia_esc
 !! Raio de meia massa (half-mass ratio)
 !
 ! Objetivos:
-!   Calcula o raio de meia massa.
+!   Calcula o raio de meia massa (e outros raios lagrangianos)
 !
 ! Modificado:
-!   01 de outubro de 2026
+!   17 de dezembro de 2026
 !
 ! Criado:
 !   30 de abril de 2025
@@ -535,15 +535,17 @@ END FUNCTION momento_inercia_esc
 ! Autoria:
 !   oap
 !
-FUNCTION raio_meia_massa (m, R, percentil_par)
+FUNCTION raio_meia_massa (m, R, percentis_par) RESULT(raios_percentis)
   IMPLICIT NONE
   REAL(pf), INTENT(IN) :: m(:), R(:,:)
-  REAL(pf), INTENT(IN), OPTIONAL :: percentil_par
-  REAL(pf) :: raio_meia_massa, M_met, M_soma, qcm(3)
-  INTEGER :: i, j
-  INTEGER, ALLOCATABLE :: idx_ord(:)
+  REAL(pf), INTENT(IN), OPTIONAL :: percentis_par(:)
+  REAL(pf) :: M_met, M_soma, qcm(3)
+  INTEGER :: i, j, iter_perc
+  INTEGER, ALLOCATABLE :: idx_ord(:), idx_perc(:)
   REAL(pf), ALLOCATABLE :: raios(:)
+  REAL(pf), ALLOCATABLE :: percentis(:)
   REAL(pf) :: percentil
+  REAL(pf), ALLOCATABLE :: raios_percentis(:)
 
   ALLOCATE(idx_ord(SIZE(m)))
   ALLOCATE(raios(SIZE(m)))
@@ -558,18 +560,31 @@ FUNCTION raio_meia_massa (m, R, percentil_par)
   ! Ordena a lista em ordem crescente
   idx_ord = ordenar_lista_crescente(raios)
 
-  percentil = 0.5_pf
-  IF (PRESENT(percentil_par)) percentil = percentil_par
+  IF (PRESENT(percentis_par)) THEN
+    ALLOCATE(percentis(SIZE(percentis_par)))
+    ALLOCATE(idx_perc(SIZE(percentis_par)))
+    percentis = percentis_par
+    idx_perc = ordenar_lista_crescente(percentis)
+  ELSE
+    ALLOCATE(percentis(1))
+    ALLOCATE(idx_perc(1))
+    percentil = 0.5_pf
+    idx_perc = 1
+  ENDIF
+  ALLOCATE(raios_percentis(SIZE(percentis)))
 
-  ! Agora vai pegando as massas ate chegar na quantidade
-  M_met = percentil * SUM(m)
+  ! Agora vai pegando as massas ate chegar nas quantidades
   M_soma = 0.0_pf
+  iter_perc = 1
+  M_met = percentis(idx_perc(iter_perc)) * SUM(m)
   DO i=1, SIZE(m)
     j = idx_ord(i)
     M_soma = M_soma + m(j)
     IF (M_soma .GE. M_met) THEN
-      raio_meia_massa = raios(j)
-      EXIT
+      raios_percentis(iter_perc) = raios(j)
+      iter_perc = iter_perc + 1
+      IF (iter_perc > SIZE(percentis)) EXIT
+      M_met = percentis(idx_perc(iter_perc)) * SUM(m)
     END IF
   END DO
 
@@ -590,7 +605,7 @@ END FUNCTION raio_meia_massa
 FUNCTION tempo_relaxacao_rh (m, R)
   IMPLICIT NONE
   REAL(pf) :: G=1.0_pf, m(:), R(:,:), tempo_relaxacao_rh
-  REAL(pf) :: rh, m_media, log_coulomb
+  REAL(pf) :: rh(1), m_media, log_coulomb
   INTEGER :: N
   
   N = SIZE(m)
@@ -605,7 +620,7 @@ FUNCTION tempo_relaxacao_rh (m, R)
   log_coulomb = LOG(0.4_pf * N)
 
   ! Aproximacao do valor de t_rh
-  tempo_relaxacao_rh = (0.138_pf * N / log_coulomb) * SQRT(rh*rh*rh / G*m_media)
+  tempo_relaxacao_rh = (0.138_pf * N / log_coulomb) * SQRT(rh(1)**3 / G*m_media)
 
 END FUNCTION tempo_relaxacao_rh
 

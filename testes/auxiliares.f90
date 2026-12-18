@@ -34,7 +34,7 @@ END SUBROUTINE
 ! Lista de integradores
 SUBROUTINE lista_integradores (integradores)
   CHARACTER(LEN=:), ALLOCATABLE, INTENT(INOUT) :: integradores(:)
-  ALLOCATE(CHARACTER(LEN=20) :: integradores(21))
+  ALLOCATE(CHARACTER(LEN=20) :: integradores(23))
   ! runge-kuttas
   integradores(1)  = "euler_exp"
   integradores(2)  = "euler_imp"
@@ -63,6 +63,8 @@ SUBROUTINE lista_integradores (integradores)
   integradores(19) = "ab3"
   integradores(20) = "ab4"
   integradores(21) = "ab5"
+  integradores(22) = "lw4sim"
+  integradores(23) = "lw6sim"
 END SUBROUTINE lista_integradores
 
 ! Atualiza um JSON (integracao)

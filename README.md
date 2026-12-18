@@ -180,6 +180,10 @@ Os métodos de integração implementados são:
         - [Runge-Kutta de ordem 3 (RK3)](https://pt.wikipedia.org/wiki/M%C3%A9todo_de_Runge-Kutta);
         - [Runge-Kutta de ordem 4 (RK4)](https://pt.wikipedia.org/wiki/M%C3%A9todo_de_Runge-Kutta#O_m%C3%A9todo_Runge%E2%80%93Kutta_cl%C3%A1ssico_de_quarta_ordem);
         - [Runge-Kutta-Fehlberg (RKF45)](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta%E2%80%93Fehlberg_method) (DESATIVADO TEMPORARIAMENTE);
+    - Métodos Multipasso Lineares:
+        - Métodos de Adams-Bashforth de ordens 2, 3, 4 e 5.
+        - Métodos de Lambert-Watson (simétricos) de ordens 4 e 6.
+
 - Métodos simpléticos:
     - [Euler simplético](https://en.wikipedia.org/wiki/Symplectic_integrator#A_first-order_example);
     - [Velocity-Verlet](https://en.wikipedia.org/wiki/Verlet_integration#Velocity_Verlet);

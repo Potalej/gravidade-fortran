@@ -1,5 +1,14 @@
 # LOG.md - Diário de Desenvolvimento
 
+## [2026-12-17] v1.7.9: Adições
+
+- Adicionado o método de Lambert-Watson de ordem 6;
+- Adicionados mais raios lagrangianos em `estatisticas.f90`;
+- Otimizações na rotina de raios lagrangianos em `utilidades.f90`.
+- Adicionado o Plummer girante no gerador de valores iniciais.
+
+---
+
 ## [2026-11-26] v1.7.8: Correção
 
 - Correção para manter a coerência quando um método multipasso for usar um método hierárquico e o parâmetro `massas_iguais` for `True`.

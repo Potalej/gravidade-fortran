@@ -63,7 +63,6 @@ END SUBROUTINE
 !   oap
 !
 SUBROUTINE metodo (self, R, P, FSomas)
-
   IMPLICIT NONE
   class(integracao_lw4sim), INTENT(INOUT) :: self
   REAL(pf), DIMENSION(self%N, self%dim), INTENT(INOUT) :: R, P, FSomas
@@ -99,7 +98,6 @@ SUBROUTINE metodo (self, R, P, FSomas)
     P(a,:) = v(a,:) * self % m(a)
   END DO
 
-
 END SUBROUTINE metodo
 
 ! ************************************************************
@@ -115,7 +113,6 @@ END SUBROUTINE metodo
 !   oap
 !
 SUBROUTINE metodo_mi (self, R, P, FSomas)
-
   IMPLICIT NONE
   class(integracao_lw4sim), INTENT(INOUT) :: self
   REAL(pf), DIMENSION(self%N, self%dim), INTENT(INOUT) :: R, P, FSomas
@@ -148,7 +145,6 @@ SUBROUTINE metodo_mi (self, R, P, FSomas)
   v = v +  3.0_pf * old
   v = v / (12.0_pf * self % h)
   P = v * self % m_esc
-
 END SUBROUTINE metodo_mi
 
 END MODULE lw4sim
