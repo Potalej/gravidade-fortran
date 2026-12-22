@@ -1,11 +1,11 @@
-cff-version: 1.2.0
+cff-version: 1.8.0
 title: gravidade-fortran
 message: >-
   Se for usar pra alguma coisa, cita o repositorio
   usando esse arquivo aqui.
 type: software
-version: 1.0.0
-date-released: 2026-01-12
+version: 1.8.0
+date-released: 2026-12-21
 authors:
   - given-names: Octavio Augusto Potalej
     email: oapotalej@ime.usp.br

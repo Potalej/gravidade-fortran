@@ -1456,7 +1456,7 @@ SUBROUTINE evaluate_mutual_interaction_quadrupole (self, a, b, G, eps2, fa, fb, 
     INTEGER :: i
     REAL(pf) :: Ma, Mb
     REAL(pf) :: dx, dy, dz
-    REAL(pf) :: r2, rinv3, rinv5, rinv7
+    REAL(pf) :: rsqrt, r2, rinv3, rinv5, rinv7
     REAL(pf) :: D1(3), D2(6), D3(10)
     REAL(pf) :: Qa(6), Qb(6)
     REAL(pf) :: CQa(3), CQb(3)
@@ -1473,10 +1473,10 @@ SUBROUTINE evaluate_mutual_interaction_quadrupole (self, a, b, G, eps2, fa, fb, 
     dz = self%ns_qcm_z(a) - self%ns_qcm_z(b)
 
     r2 = dx*dx + dy*dy + dz*dz + eps2
-
-    rinv3 = 1.0_pf / r2**1.5_pf
-    rinv5 = 1.0_pf / r2**2.5_pf
-    rinv7 = 1.0_pf / r2**3.5_pf
+    rsqrt = SQRT(r2)
+    rinv3 = 1.0_pf / (rsqrt * rsqrt * rsqrt)
+    rinv5 = rinv3 / (rsqrt * rsqrt)
+    rinv7 = rinv5 / (rsqrt * rsqrt)
 
     ! considering g(r) = G / sqrt(r^2 + eps^2), Dehnen defines
     ! D^n = | (1/r d/dr)^n g(r) |_{r=|R|}
@@ -2006,7 +2006,7 @@ SUBROUTINE group_worker (self, theta2, G, eps2, forces)
                 END DO
             ELSE IF (self % multipole == 4) THEN
                 !$OMP SIMD REDUCTION(+:ax,ay,az) &
-                !$OMP& PRIVATE(dx,dy,dz,dist2,invr,invr3,invr5,invr7,qx,qy,qz,dqd,trq,s)
+                !$OMP PRIVATE(dx,dy,dz,dist2,invr,invr3,invr5,invr7,qx,qy,qz,dqd,trq,s)
                 DO j = 1, nc
                     dx = cd(2,j) - xi
                     dy = cd(3,j) - yi
@@ -2030,7 +2030,7 @@ SUBROUTINE group_worker (self, theta2, G, eps2, forces)
                 END DO  
             ELSE IF (self % multipole == 8) THEN
                 !$OMP SIMD REDUCTION(+:ax,ay,az) &
-                !$OMP& PRIVATE(dx,dy,dz,dist2,invr,invr3,invr5,invr7,invr9,qx,qy,qz,dqd,trq,s,ox,oy,oz,oc)
+                !$OMP PRIVATE(dx,dy,dz,dist2,invr,invr3,invr5,invr7,invr9,qx,qy,qz,dqd,trq,s,ox,oy,oz,oc)
                 DO j = 1, nc
                     dx = cd(2,j) - xi
                     dy = cd(3,j) - yi

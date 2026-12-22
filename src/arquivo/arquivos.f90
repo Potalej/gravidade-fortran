@@ -11,7 +11,7 @@
 !   Utiliza o JSON-Fortran.
 !   
 ! Modificado:
-!   13 de setembro de 2026
+!   20 de dezembro de 2026
 ! 
 ! Autoria:
 !   oap
@@ -354,7 +354,7 @@ END SUBROUTINE fechar
 !   Cria o arquivo de informacoes e preenche com o principal
 !
 ! Modificado:
-!   24 de julho de 2025
+!   20 de dezembro de 2026
 !
 ! Autoria:
 !   oap
@@ -369,8 +369,11 @@ SUBROUTINE inicializar_arquivo_info (self, infos, version_string, precisao)
   REAL(pf)         :: corme
   INTEGER          :: cormnt
   LOGICAL          :: paralelo, gpu ! forcas paralelas, gpu
+  INTEGER          :: num_threads
   CHARACTER(20)    :: data_hora_str
   CHARACTER(LEN=*) :: version_string, precisao
+  INTEGER          :: metodo_forcas, multipolo_forcas
+  REAL(pf)         :: theta_forcas
 
   REAL(pf) :: densidade
   LOGICAL :: encontrado
@@ -386,6 +389,11 @@ SUBROUTINE inicializar_arquivo_info (self, infos, version_string, precisao)
   soft = json_get_float(infos, "integracao.amortecedor")
   CALL json % get(infos, "integracao.checkpoints", checkpoints)
 
+  ! Forcas
+  metodo_forcas = json_get_int(infos, 'integracao.metodo_forcas')
+  multipolo_forcas = json_get_int(infos, 'integracao.tree_multipole')
+  theta_forcas = json_get_float(infos, 'integracao.theta')
+
   ! Correcao
   CALL json % get(infos, 'correcao.corrigir', corrigir)
   corme = json_get_float(infos, 'correcao.margem_erro')
@@ -400,6 +408,7 @@ SUBROUTINE inicializar_arquivo_info (self, infos, version_string, precisao)
   CALL json % get(infos, 'paralelo', paralelo)
   CALL json % get(infos, 'gpu', gpu, encontrado)
   IF (.NOT. encontrado) gpu = .FALSE.
+  num_threads = json_get_int(infos, 'num_threads')
 
   ! Data e hora de inicio
   CALL data_hora_string(data_hora_str)
@@ -410,6 +419,7 @@ SUBROUTINE inicializar_arquivo_info (self, infos, version_string, precisao)
   WRITE (self % id_arq_info, '(*(g0,1x))') "# configuracoes"
   WRITE (self % id_arq_info, '(*(g0,1x))') "-- corpos: ", N
   WRITE (self % id_arq_info, '(*(g0,1x))') "-- metodo: ", metodo
+  WRITE (self % id_arq_info, '(*(g0,1x))') "-- forcas: ", metodo_forcas, multipolo_forcas, theta_forcas
   WRITE (self % id_arq_info, '(*(g0,1x))') "-- G: ", G
   WRITE (self % id_arq_info, '(*(g0,1x))') "-- h: ", h
   WRITE (self % id_arq_info, '(*(g0,1x))') "-- amortecimento: ", soft
@@ -417,12 +427,8 @@ SUBROUTINE inicializar_arquivo_info (self, infos, version_string, precisao)
   WRITE (self % id_arq_info, '(*(g0,1x))') "-- total passos: " 
   WRITE (self % id_arq_info, '(*(g0,1x))') "-- t0: ", t0
   WRITE (self % id_arq_info, '(*(g0,1x))') "-- tf: ", tf
-  !$OMP PARALLEL
-  !$OMP SINGLE
-    WRITE (self % id_arq_info, '(*(g0,1x,1x,1x))') "-- paralelizacao: ", paralelo, gpu, omp_get_num_threads()
-  !$OMP END SINGLE
-  !$OMP END PARALLEL
-  
+  WRITE (self % id_arq_info, '(*(g0,1x,1x,1x))') "-- paralelizacao: ", paralelo, gpu, num_threads
+    
   IF (corrigir) THEN
     WRITE (self % id_arq_info, '(*(g0,1x))') "-- correcao: ", corrigir
     WRITE (self % id_arq_info, '(*(g0,1x))') "-- correcao margem erro: ", corme
@@ -463,7 +469,7 @@ END SUBROUTINE inicializar_arquivo_info
 !   da simulacao. A informacao eh previamente guardada no bkp.
 !
 ! Modificado:
-!   24 de julho de 2025
+!   20 de dezembro de 2026
 !
 ! Autoria:
 !   oap
@@ -472,8 +478,8 @@ SUBROUTINE atualizar_arquivo_info (self, qntd_passos, duracao)
   CLASS(arquivo), INTENT(INOUT)   :: self
   INTEGER, INTENT(IN)          :: qntd_passos
   REAL(pf64), INTENT(IN)         :: duracao
-  INTEGER :: linha_qntd_passos = 10, linha_duracao = 22
-  INTEGER :: i = 1, tamanho_arquivo = 22, nova_unidade
+  INTEGER :: linha_qntd_passos = 10, linha_duracao = 23
+  INTEGER :: i = 1, tamanho_arquivo = 23, nova_unidade
   LOGICAL :: mudou_qntd_passos = .FALSE., mudou_duracao = .FALSE.
   CHARACTER(len=50), allocatable :: infos(:)
 
@@ -492,7 +498,7 @@ SUBROUTINE atualizar_arquivo_info (self, qntd_passos, duracao)
   REWIND(self % id_arq_info)
 
   ! DO WHILE (.NOT. mudou_qntd_passos .AND. .NOT. mudou_duracao)
-  DO i = 1, 22
+  DO i = 1, tamanho_arquivo
     ! se estiver na linha do tf
     IF (i == linha_qntd_passos) THEN
       WRITE (self % id_arq_info, '(*(g0,1x))') "-- passos: ", qntd_passos

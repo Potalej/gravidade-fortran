@@ -1,5 +1,13 @@
 # LOG.md - Diário de Desenvolvimento
 
+## [2026-12-20] v1.8.0: Adições e correções
+
+- Adicionado o método de forças no arquivo `info.txt`.
+- Melhorias no README.
+- Medidas de anisotropia no módulo de estatísticas.
+
+---
+
 ## [2026-12-17] v1.7.9: Adições
 
 - Adicionado o método de Lambert-Watson de ordem 6;

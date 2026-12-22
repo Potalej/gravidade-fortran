@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
+    <img src="https://img.shields.io/badge/OpenMP-dark?logo=fortran&color=grey" alt="openmp">
+    <img src="https://img.shields.io/badge/OpenBLAS-dark?logo=fortran&color=grey" alt="openblas">
     <img src="https://img.shields.io/badge/JSON--Fortran-v9.2.0-dark?logo=fortran&color=blue" alt="json-fortran">
-    <img src="https://img.shields.io/badge/ncorpos--utilidades-v1.0.1-brightgreen?logo=fortran&color=blue" alt="ncorpos-utilidades">
-    <img src="https://img.shields.io/badge/ncorpos--valores--iniciais-v0.2.5-dark?logo=fortran&color=blue" alt="ncorpos-valores-iniciais">
 </p>
 
 <p align="center">A mesma gravidade, só que em Fortran. Vamo que vamo :)</p>
@@ -21,14 +21,6 @@
 > — ros
 
 ## ⚙️ Compilando
-
-Depois de clonar o repositório, rode
-
-```
-git submodule update --init --recursive
-```
-
-para as bibliotecas [ncorpos-valores-iniciais](https://github.com/potalej/ncorpos-valores-iniciais) e [ncorpos-utilidades](https://github.com/potalej/ncorpos-utilidades) ficarem disponíveis.
 
 Para compilar:
 
@@ -204,7 +196,7 @@ Também há três aplicações para modificar soluções:
 
 1. Um corretor numérico que aplica correções a partir dos desvios de energia total (e outras integrais primeiras). Bastante útil para simulações com muitos corpos;
 2. Colisões perfeitamente elásticas entre os corpos.
-3. Um amortecedor no potencial, que impede aproximações muito intensas. Para poucos corpos pode gerar instabilidades, mas é útil para grandes quantidades de corpos.
+3. Um amortecedor no potencial, que impede aproximações muito intensas.
 
 As massas, posições e momentos lineares são armazenados em arquivos .bin (padrão) ou .csv no diretório "data". Para evitar sobreescrita de dados, o nome do arquivo captura a data corrente no formato "aaaammdd_vvv.*", onde "v" se refere à versão do dia, iniciando em 001 e indo até 999.
 
@@ -215,10 +207,8 @@ As massas, posições e momentos lineares são armazenados em arquivos .bin (pad
 
 ## Referências
 
-* AARSETH, Sverre. Gravitational N-Body Simulations: Tools and Algorithms. Cambridge: Cambridge University Press, 2003.
-* VOLCHAN, Sérgio. Uma Introdução à Mecânica Celeste. Rio de Janeiro: Instituto Nacional de Matemática Pura e Aplicada - IMPA, 2007.
-* BERTSEKAS, Dmitri Panteli. Nonlinear Programming. 3ed. Nashua: Athena Scientific, 2016.
-* HAIRER, Ernst; WANNER, Gerhard; LUBICH, Christian. Geometric Numerical Integration: Structure-Preserving Algorithms for Ordinary Differential Equations. Heidelberg: Springer-Verlag, 2006. DOI: 10.1007/3-540-30666-8. Disponível em: https://doi.org/10.1007/3-540-30666-8.
-* ROMA, Alexandre et al. Métodos para a solução numérica de equações diferenciais ordinárias a valores iniciais. São Paulo: Notas de aula, 2019.
-* OKUNBOR, D. I.; SKEEL, R. D. Canonical Runge—Kutta—Nyström methods of orders five and six. Journal of Computational and Applied Mathematics, v. 51, n. 3, p. 375–382, jun. 1994.
-* POTALEJ, O. A. Simulação numérica do problema de N-corpos gravitacional. 2024. Trabalho de Conclusão de Curso (Graduação) – Instituto de Matemática e Estatística, Universidade de São Paulo, São Paulo, 2024. Disponível em: https://doi.org/10.11606/003256212
+* POTALEJ, O. A. **Simulação numérica do problema de N-corpos gravitacional**. 2024. Trabalho de Conclusão de Curso (Graduação) - Instituto de Matemática e Estatística, Universidade de São Paulo, São Paulo, 2024. Disponível em: https://doi.org/10.11606/003256212
+* AARSETH, Sverre. **Gravitational N-Body Simulations: Tools and Algorithms**. Cambridge: Cambridge University Press, 2003.
+* HAIRER, Ernst; WANNER, Gerhard; LUBICH, Christian. **Geometric Numerical Integration: Structure-Preserving Algorithms for Ordinary Differential Equations**. Heidelberg: Springer-Verlag, 2006. DOI: 10.1007/3-540-30666-8. Disponível em: https://doi.org/10.1007/3-540-30666-8.
+* ROMA, Alexandre et al. **Métodos para a solução numérica de equações diferenciais ordinárias a valores iniciais**. São Paulo: Notas de aula, 2019.
+* VOLCHAN, Sérgio. **Uma Introdução à Mecânica Celeste**. Rio de Janeiro: Instituto Nacional de Matemática Pura e Aplicada - IMPA, 2007.

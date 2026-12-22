@@ -7,7 +7,7 @@
 ! 
 ! Modificado:
 !   13 de setembro de 2026 (criado)
-!   17 de dezembro de 2026 (modificado)
+!   21 de dezembro de 2026 (modificado)
 ! 
 ! Autoria:
 !   oap
@@ -37,14 +37,14 @@ SUBROUTINE estatisticas_trajetoria (arquivo_in, arquivo_out)
   REAL(pf), ALLOCATABLE :: Qcmx(:), Qcmy(:), Qcmz(:)
   REAL(pf), ALLOCATABLE :: r01(:), r05(:), r10(:), r25(:), r50(:), r70(:), r90(:) ! raios lagrangianos
   REAL(pf) :: raios(7)
-  REAL(pf), ALLOCATABLE :: momine(:), momdil(:), virial(:)
+  REAL(pf), ALLOCATABLE :: momine(:), momdil(:), virial(:), aniso_ti(:), aniso_vel(:)
   REAL(pf) :: f_prod_q
   INTEGER, ALLOCATABLE :: escapes(:)
 
   ! namelists
   NAMELIST /energia_nml/ E, E_err_rel, E_final, E_medio, E_cin, E_pot
   NAMELIST /integrais_nml/ Jx, Jy, Jz, Px, Py, Pz, Qcmx, Qcmy, Qcmz
-  NAMELIST /dinamica_nml/ r01, r05, r10, r25, r50, r70, r90, momine, momdil, virial, escapes
+  NAMELIST /dinamica_nml/ r01, r05, r10, r25, r50, r70, r90, momine, momdil, virial, escapes, aniso_ti, aniso_vel
 
   ! le o arquivo com a trajetoria
   CALL ler_data(arquivo_in, dt, G, eps, massas, Rs, Ps)
@@ -62,6 +62,7 @@ SUBROUTINE estatisticas_trajetoria (arquivo_in, arquivo_out)
   ALLOCATE(r01(qntd), r05(qntd), r10(qntd), r25(qntd), r50(qntd), r70(qntd), r90(qntd))
   ALLOCATE(momine(qntd), momdil(qntd), virial(qntd))
   ALLOCATE(escapes(qntd))
+  ALLOCATE(aniso_ti(qntd), aniso_vel(qntd))
 
   !> calculo das estatisticas iniciais
   CALL interacoes_mutuas(G, massas, Rs(1,:,:), Ps(1,:,:), eps, &
@@ -93,7 +94,9 @@ SUBROUTINE estatisticas_trajetoria (arquivo_in, arquivo_out)
   momine(1) = momento_inercia_vec(massas, Rs(1,:,:))
   momdil(1) = momento_dilatacao(Rs(1,:,:), Ps(1,:,:))
 
-  ! erro relativo
+  aniso_ti(1)  = anisotropia_tensor_inercia(massas, Rs(1,:,:))
+  aniso_vel(1) = anisotropia_velocidades(massas, Rs(1,:,:), Ps(1,:,:))
+  
   DO i = 1, qntd - 1
     CALL interacoes_mutuas(G, massas, Rs(i+1,:,:), Ps(i+1,:,:), eps, &
                         E_pot(i+1), f_prod_q, E_cin(i+1), escapes(i+1))
@@ -132,6 +135,9 @@ SUBROUTINE estatisticas_trajetoria (arquivo_in, arquivo_out)
 
     momine(i+1) = momento_inercia_vec(massas, Rs(i+1,:,:))
     momdil(i+1) = momento_dilatacao(Rs(i+1,:,:), Ps(i+1,:,:))
+
+    aniso_ti(i+1)  = anisotropia_tensor_inercia(massas, Rs(i+1,:,:))
+    aniso_vel(i+1) = anisotropia_velocidades(massas, Rs(i+1,:,:), Ps(i+1,:,:))
   END DO
 
   E_final = E(qntd)
